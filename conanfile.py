@@ -1,0 +1,39 @@
+from conans import ConanFile, CMake, tools
+import os
+import glob
+
+class GlogConan(ConanFile):
+    name = "glog"
+    version = "0.3.4+da816ea"
+    changelist = "da816ea70645e463aa04f9564544939fa327d5a7"
+    license = "Public Domain License"
+    description = "Conan GLog with support for Windows."
+    url = "https://bitbucket.org/genvidtech/conan-glog"
+    settings = "os", "compiler", "build_type", "arch"
+    options = {"shared": [True, False], "gflags": [True,False]}
+    default_options = "shared=False", "gflags=False"
+    generators = "cmake"
+
+    def source(self):
+        self.run("git clone https://github.com/google/glog.git")
+        self.run("cd glog && git checkout %s" % self.changelist)
+
+    def build(self):
+        cmake = CMake(self.settings)
+        shared = "-DBUILD_SHARED_LIBS=ON" if self.options.shared else ""
+        gflags = "-DWITH_GFLAGS=OFF" if not self.options.gflags else ""
+        opts = " ".join((shared, gflags))
+        self.run('cmake glog %s %s' % (cmake.command_line, opts))
+        self.run("cmake --build . %s" % cmake.build_config)
+
+    def package(self):
+        self.copy("*.h", dst="include/glog", src="glog/src/windows/glog", keep_path=False)
+        self.copy("*glog.lib", dst="lib", keep_path=False)
+        self.copy("*.dll", dst="bin", keep_path=False)
+        self.copy("*.so", dst="lib", keep_path=False)
+        self.copy("*.a", dst="lib", keep_path=False)
+
+    def package_info(self):
+        self.cpp_info.libs = ["glog"]
+        if not self.options.shared:
+            self.cpp_info.defines = ["GOOGLE_GLOG_DLL_DECL="]

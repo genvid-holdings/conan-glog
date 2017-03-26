@@ -1,0 +1,3 @@
+syntax: glob
+__pycache__
+test_package/build
