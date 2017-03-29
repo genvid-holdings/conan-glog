@@ -17,7 +17,12 @@ class GlogConan(ConanFile):
     def source(self):
         self.run("git clone https://github.com/google/glog.git")
         self.run("cd glog && git checkout %s" % self.changelist)
-
+        tools.replace_in_file("glog/CMakeLists.txt",
+                              "project (google-glog)",
+                              """project (google-glog)
+include(${CMAKE_BINARY_DIR}/conanbuildinfo.cmake)
+conan_basic_setup()
+""")
     def build(self):
         cmake = CMake(self.settings)
         shared = "-DBUILD_SHARED_LIBS=ON" if self.options.shared else ""
