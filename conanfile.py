@@ -32,9 +32,18 @@ conan_basic_setup()
         self.run("cmake --build . %s" % cmake.build_config)
 
     def package(self):
-        self.copy("*.h", dst="include/glog", src="glog/src/windows/glog", keep_path=False)
-        self.copy("*glog.lib", dst="lib", keep_path=False)
+        headers = (
+            "logging.h",
+            "stl_logging.h",
+            "raw_logging.h",
+            "vlog_is_on.h",
+        )
+        src = "glog/src/windows/glog" if self.settings.os == "Windows" else "glog"
+        for header in headers:            
+            self.copy(header, dst="include/glog", src=src)
+        self.copy("log_severity.h", dst="include/glog", src="glog/src/glog")
         self.copy("*.dll", dst="bin", keep_path=False)
+        self.copy("*glog.lib", dst="lib", keep_path=False)
         self.copy("*.so", dst="lib", keep_path=False)
         self.copy("*.a", dst="lib", keep_path=False)
 
