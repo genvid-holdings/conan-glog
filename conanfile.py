@@ -23,6 +23,12 @@ class GlogConan(ConanFile):
 include(${CMAKE_BINARY_DIR}/conanbuildinfo.cmake)
 conan_basic_setup()
 """)
+        # For alpine, the unwind library also need libexecinfo to link properly.
+        tools.replace_in_file("glog/CMakeLists.txt",
+                              "target_link_libraries (glog PUBLIC ${UNWIND_LIBRARY})",
+                              "target_link_libraries (glog PUBLIC ${UNWIND_LIBRARY} execinfo)")
+
+
     def build(self):
         cmake = CMake(self.settings)
         shared = "-DBUILD_SHARED_LIBS=ON" if self.options.shared else ""
