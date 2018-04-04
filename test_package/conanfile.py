@@ -2,7 +2,7 @@ from conans import ConanFile, CMake
 import os
 
 
-channel = os.getenv("CONAN_CHANNEL", "1.4.0")
+channel = os.getenv("CONAN_CHANNEL", "1.13.0")
 username = os.getenv("CONAN_USERNAME", "genvidtech")
 
 
