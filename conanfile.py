@@ -4,8 +4,8 @@ import glob
 
 class GlogConan(ConanFile):
     name = "glog"
-    version = "0.3.4+da816ea"
-    changelist = "da816ea70645e463aa04f9564544939fa327d5a7"
+    version = "0.4.0"
+    changelist = "v0.4.0"
     license = "Public Domain License"
     description = "Conan GLog with support for Windows."
     url = "https://bitbucket.org/genvidtech/conan-glog"
@@ -17,9 +17,10 @@ class GlogConan(ConanFile):
     def source(self):
         self.run("git clone https://github.com/google/glog.git")
         self.run("cd glog && git checkout %s" % self.changelist)
+        #os.remove("glog/test-driver") # A symlink leading to a permission error when copying the source dir for building.
         tools.replace_in_file("glog/CMakeLists.txt",
-                              "project (google-glog)",
-                              """project (google-glog)
+                              "project(glog VERSION 0.4.0 LANGUAGES C CXX)",
+                              """project(glog VERSION 0.4.0 LANGUAGES C CXX)
 include(${CMAKE_BINARY_DIR}/conanbuildinfo.cmake)
 conan_basic_setup()
 """)
@@ -30,7 +31,7 @@ conan_basic_setup()
 
 
     def build(self):
-        cmake = CMake(self.settings)
+        cmake = CMake(self)
         shared = "-DBUILD_SHARED_LIBS=ON" if self.options.shared else ""
         gflags = "-DWITH_GFLAGS=OFF" if not self.options.gflags else ""
         opts = " ".join((shared, gflags))
