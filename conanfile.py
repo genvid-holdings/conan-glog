@@ -30,7 +30,7 @@ conan_basic_setup()
 
 
     def build(self):
-        cmake = CMake(self.settings)
+        cmake = CMake(self)
         shared = "-DBUILD_SHARED_LIBS=ON" if self.options.shared else ""
         gflags = "-DWITH_GFLAGS=OFF" if not self.options.gflags else ""
         opts = " ".join((shared, gflags))
